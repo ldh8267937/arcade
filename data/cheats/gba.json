@@ -1,0 +1,156 @@
+{
+  "恶魔城：晓月圆舞曲": [
+    {
+      "desc": "Enable Code (Must Be On)",
+      "code": "000093DD+000A+100008B0+0007",
+      "descCn": "启用代码（必须开启）"
+    },
+    {
+      "desc": "Transparent",
+      "code": "8200055C+0000",
+      "descCn": "透明"
+    },
+    {
+      "desc": "Infinite HP",
+      "code": "8201327A+270F",
+      "descCn": "无限生命值"
+    },
+    {
+      "desc": "Maximum HP",
+      "code": "8201327E+270F",
+      "descCn": "最大生命值"
+    },
+    {
+      "desc": "Infinite MP",
+      "code": "8201327C+270F",
+      "descCn": "无限法力值"
+    },
+    {
+      "desc": "Maximum MP",
+      "code": "82013280+270F",
+      "descCn": "最大MP"
+    },
+    {
+      "desc": "Max STR",
+      "code": "82013282+270F",
+      "descCn": "力量上限"
+    },
+    {
+      "desc": "Max CON",
+      "code": "82013284+270F",
+      "descCn": "最大体质"
+    },
+    {
+      "desc": "Max INT",
+      "code": "82013286+270F",
+      "descCn": "最高智力"
+    },
+    {
+      "desc": "Max LCK",
+      "code": "82013288+7F00",
+      "descCn": "幸运值上限"
+    },
+    {
+      "desc": "Max Gold",
+      "code": "82013290+423F+82013292+000F",
+      "descCn": "最大金币"
+    },
+    {
+      "desc": "Max Experience",
+      "code": "8201328C+E0FF+8201328E+05F5",
+      "descCn": "最高经验值"
+    },
+    {
+      "desc": "Reset Game Timer",
+      "code": "820000AC+0000+820000AE+0000",
+      "descCn": "重置游戏计时器"
+    },
+    {
+      "desc": "Sprint X2",
+      "code": "D0000020+0010+8200052E+0002+D0000020+0020+8200052E+FFFD",
+      "descCn": "冲刺 X2"
+    },
+    {
+      "desc": "Infinite Double Jumps",
+      "code": "720004F4+1006+320004F4+0002",
+      "descCn": "无限二段跳"
+    },
+    {
+      "desc": "Always Rush/Guard",
+      "code": "32013261+00F4",
+      "descCn": "始终冲锋/防御"
+    },
+    {
+      "desc": "Weak Final Boss",
+      "code": "7200140C+05DC+8200140C+0000+72001598+07D0+82001598+0000",
+      "descCn": "弱化最终BOSS"
+    },
+    {
+      "desc": "Have All Items",
+      "code": "42013294+0101+00000010+0002",
+      "descCn": "拥有所有物品"
+    },
+    {
+      "desc": "Have All Equipment",
+      "code": "420132B4+0101+00000034+0002",
+      "descCn": "拥有所有装备"
+    },
+    {
+      "desc": "Complete Soul Set",
+      "code": "4201331C+FFFF+00000032+0002",
+      "descCn": "完整灵魂套装"
+    },
+    {
+      "desc": "All Abilities",
+      "code": "82013392+FFFF+32013394+00FF",
+      "descCn": "所有能力"
+    },
+    {
+      "desc": "All Enemy Data",
+      "code": "420133A0+FFFF+00000017+0002",
+      "descCn": "所有敌人数据"
+    },
+    {
+      "desc": "Complete Map",
+      "code": "420000B6+FFFF+0000013F+0002",
+      "descCn": "完整地图"
+    },
+    {
+      "desc": "Access Warp Gates",
+      "code": "74000130+03B7+32000064+0007+32000378+00FF",
+      "descCn": "进入传送门"
+    },
+    {
+      "desc": "Unlock Special",
+      "code": "32000060+000F+320000A1+0001",
+      "descCn": "解锁特殊内容"
+    },
+    {
+      "desc": "Press R+B+Up To Open Mist Door",
+      "code": "74000130+02BD+8200037E+9871",
+      "descCn": "按R+B+上打开迷雾之门"
+    }
+  ],
+  "恶魔城：白夜协奏曲": [
+    {
+      "desc": "Max Stats (STR/DEF/INT/LCK)",
+      "code": "02018542+03E7+02018544+03E7+02018546+03E7+02018548+03E7+0201854A+03E7+0201854C+03E7",
+      "descCn": "属性全满（力量/防御/智力/幸运等）"
+    },
+    {
+      "desc": "Max Hearts",
+      "code": "02018788+03E7",
+      "descCn": "心数最大"
+    },
+    {
+      "desc": "Max Experience",
+      "code": "0201878C+FFFF+0201878E+000F",
+      "descCn": "经验值最大"
+    },
+    {
+      "desc": "Max Money",
+      "code": "02018790+3F42+02018792+000F",
+      "descCn": "金钱最大"
+    }
+  ]
+}

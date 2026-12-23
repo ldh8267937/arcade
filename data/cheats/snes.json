@@ -1,0 +1,339 @@
+{
+  "火焰之纹章3 - 纹章之谜（简体中文）": [
+    {
+      "desc": "Max Money",
+      "code": "7E07F2FF",
+      "descCn": "最大金钱"
+    },
+    {
+      "desc": "Max Exp Hero",
+      "code": "7F443563",
+      "descCn": "英雄最大经验值"
+    },
+    {
+      "desc": "Infinite Weapons",
+      "code": "7F4424FF",
+      "descCn": "无限武器"
+    },
+    {
+      "desc": "Max Health Hero & HP",
+      "code": "7F443363+7F443463",
+      "descCn": "英雄最大生命值和生命值"
+    }
+  ],
+  "幽游白书Final 魔界最强列传": [
+    {
+      "desc": "Never Get Fatigued",
+      "code": "7E0A4400",
+      "descCn": "永不疲倦"
+    },
+    {
+      "desc": "Infinite Power",
+      "code": "7E0A3C50",
+      "descCn": "无限能量"
+    },
+    {
+      "desc": "1 Hit Kill / Opponent Health",
+      "code": "7E0F3800",
+      "descCn": "一击必杀/对手生命值"
+    },
+    {
+      "desc": "Opponent has no power",
+      "code": "7E0F3C00",
+      "descCn": "对手没有能量"
+    },
+    {
+      "desc": "Character Modifier",
+      "code": "7E0A0600",
+      "descCn": "角色修改器"
+    },
+    {
+      "desc": "Opponent Modifier",
+      "code": "7E0F0600",
+      "descCn": "对手修改器"
+    },
+    {
+      "desc": "Background Modifier",
+      "code": "7E148000",
+      "descCn": "背景修改器"
+    },
+    {
+      "desc": "Enable Yakumo",
+      "code": "7E0E0E00",
+      "descCn": "启用八云"
+    },
+    {
+      "desc": "Opponent Fatigued Easily",
+      "code": "7E0F441C",
+      "descCn": "对手容易疲劳"
+    },
+    {
+      "desc": "1 Round to Win VS. Mode",
+      "code": "7E149503",
+      "descCn": "对战模式1回合获胜"
+    },
+    {
+      "desc": "Infinite Energy",
+      "code": "7E0A38FF",
+      "descCn": "无限能量"
+    },
+    {
+      "desc": "Infinite Continues",
+      "code": "7E075209",
+      "descCn": "无限续关"
+    }
+  ],
+  "火焰之纹章4 - 圣战之系谱（简体中文）": [
+    {
+      "desc": "Max HP",
+      "code": "7E2D4000",
+      "descCn": "角色1 最大HP"
+    },
+    {
+      "desc": "Infinite HP",
+      "code": "7E2D3E00",
+      "descCn": "角色1 无限HP"
+    },
+    {
+      "desc": "Max HP",
+      "code": "7E2D1C00",
+      "descCn": "角色2 最大HP"
+    },
+    {
+      "desc": "Infinite HP",
+      "code": "7E2D1A00",
+      "descCn": "角色2 无限HP"
+    },
+    {
+      "desc": "Max HP",
+      "code": "7E2CF800",
+      "descCn": "角色3 最大HP"
+    },
+    {
+      "desc": "Infinite HP",
+      "code": "7E2CF600",
+      "descCn": "角色3 无限HP"
+    },
+    {
+      "desc": "Max HP",
+      "code": "7E2CD400",
+      "descCn": "角色4 最大HP"
+    },
+    {
+      "desc": "Infinite HP",
+      "code": "7E2CD200",
+      "descCn": "角色4 无限HP"
+    },
+    {
+      "desc": "Max HP",
+      "code": "7E2CB000",
+      "descCn": "角色5 最大HP"
+    },
+    {
+      "desc": "Infinite HP",
+      "code": "7E2CAE00",
+      "descCn": "角色5 无限HP"
+    },
+    {
+      "desc": "Max HP",
+      "code": "7E2C8C00",
+      "descCn": "角色6 最大HP"
+    },
+    {
+      "desc": "Infinite HP",
+      "code": "7E2C8600",
+      "descCn": "角色6 无限HP"
+    }
+  ],
+  "火焰之纹章5 - 多拉基亚776（简体中文）": [
+    {
+      "desc": "Max Money",
+      "code": "7E07F2FF",
+      "descCn": "最大金钱"
+    },
+    {
+      "desc": "Max Exp Hero",
+      "code": "7F443563",
+      "descCn": "英雄最大经验值"
+    },
+    {
+      "desc": "Infinite Weapons",
+      "code": "7F4424FF",
+      "descCn": "无限武器"
+    },
+    {
+      "desc": "Max Health Hero & HP",
+      "code": "7F443363+7F443463",
+      "descCn": "英雄最大生命值和生命值"
+    }
+  ],
+  "重装机兵2（简体中文）": [
+    {
+      "desc": "Infinite Gold",
+      "code": "7E1044FF+7E1045FF+7E1046FF",
+      "descCn": "无限金钱"
+    },
+    {
+      "desc": "Hero Inf Hp",
+      "code": "7E0EFE0F+7E0EFF27",
+      "descCn": "主角无限HP"
+    },
+    {
+      "desc": "Infinite Main Cannon Ammo Garcia Buggy",
+      "code": "7E131663",
+      "descCn": "加西亚战车 主炮无限弹药"
+    },
+    {
+      "desc": "Walk Through Walls",
+      "code": "DDC9-07AD",
+      "descCn": "穿墙（Game Genie）"
+    }
+  ],
+  "重装机兵R（简体中文）": [
+    {
+      "desc": "Hero Max Hp 9999",
+      "code": "7E800A0F+7E800B27",
+      "descCn": "主角 最大HP 9999"
+    },
+    {
+      "desc": "Hero Inf Hp 9999",
+      "code": "7E800C0F+7E800D27",
+      "descCn": "主角 无限HP 9999"
+    },
+    {
+      "desc": "Andy Inf Hp 9999",
+      "code": "7E810C0F+7E810D27",
+      "descCn": "安迪 无限HP 9999"
+    },
+    {
+      "desc": "Andy Max Hp 9999",
+      "code": "7E810A0F+7E810B27",
+      "descCn": "安迪 最大HP 9999"
+    },
+    {
+      "desc": "Anne Inf Hp",
+      "code": "7E820C0F+7E820D27",
+      "descCn": "安妮 无限HP"
+    },
+    {
+      "desc": "Anne Max Hp 9999",
+      "code": "7E820A0F+7E820B27",
+      "descCn": "安妮 最大HP 9999"
+    },
+    {
+      "desc": "Mosq. Inf Hp",
+      "code": "7E832840+7E83291F",
+      "descCn": "蚊式战车 无限HP"
+    },
+    {
+      "desc": "Mosq. Inf Weight",
+      "code": "7E8399FF+7E839AFF",
+      "descCn": "蚊式战车 无限载重"
+    },
+    {
+      "desc": "Mosq. Main Cannon Ammo",
+      "code": "7E8350FF",
+      "descCn": "蚊式战车 主炮弹药满"
+    },
+    {
+      "desc": "Mosq. Special Ammo & Shell",
+      "code": "7E8316FF",
+      "descCn": "蚊式战车 特殊弹/S-E弹药满"
+    },
+    {
+      "desc": "Buggy Inf Hp",
+      "code": "7E842840+7E84291F",
+      "descCn": "越野车 无限HP"
+    },
+    {
+      "desc": "Buggy Inf Weight",
+      "code": "7E8499FF+7E849AFF",
+      "descCn": "越野车 无限载重"
+    },
+    {
+      "desc": "Abrams Inf Hp",
+      "code": "7E882840+7E88291F",
+      "descCn": "艾布拉姆斯 无限HP"
+    },
+    {
+      "desc": "Abrams Inf Weight",
+      "code": "7E8899FF+7E889AFF",
+      "descCn": "艾布拉姆斯 无限载重"
+    },
+    {
+      "desc": "Abrams Main Cannon",
+      "code": "7E8840FF",
+      "descCn": "艾布拉姆斯 主炮弹药满"
+    },
+    {
+      "desc": "Abrams Inf Special Ammo & Shell",
+      "code": "7E8816FF",
+      "descCn": "艾布拉姆斯 特殊弹/S-E弹药满"
+    },
+    {
+      "desc": "Tiger Inf Hp",
+      "code": "7E8728FF+7E8729FF",
+      "descCn": "虎式战车 无限HP"
+    },
+    {
+      "desc": "Tiger Inf Weight",
+      "code": "7E8799FF+7E879AFF",
+      "descCn": "虎式战车 无限载重"
+    },
+    {
+      "desc": "Tiger Main Cannon",
+      "code": "7E8758FF",
+      "descCn": "虎式战车 主炮弹药满"
+    },
+    {
+      "desc": "Tiger S-E Ammo",
+      "code": "7E8716FF",
+      "descCn": "虎式战车 S-E弹药满"
+    },
+    {
+      "desc": "Red Wolf Inf Hp",
+      "code": "7E892840+7E89291F",
+      "descCn": "红狼 无限HP"
+    },
+    {
+      "desc": "Red Wolf Inf Weight",
+      "code": "7E8999FF+7E899AFF",
+      "descCn": "红狼 无限载重"
+    },
+    {
+      "desc": "Red Wolf Main Cannon",
+      "code": "7E8940FF",
+      "descCn": "红狼 主炮弹药满"
+    },
+    {
+      "desc": "Red Wolf S-E Ammo",
+      "code": "7E8950FF",
+      "descCn": "红狼 S-E弹药满"
+    },
+    {
+      "desc": "Money",
+      "code": "7E9102FF+7E9103FF+7E9104FF+7E9105FF",
+      "descCn": "金钱最大"
+    },
+    {
+      "desc": "No Encounter",
+      "code": "7E068520",
+      "descCn": "不遇敌"
+    },
+    {
+      "desc": "Lots of Experience Points (Hero)",
+      "code": "7E8014FF+7E801501",
+      "descCn": "主角 大量经验值"
+    },
+    {
+      "desc": "Lots of Experience Points (Mechanic)",
+      "code": "7E8114FF+7E811501",
+      "descCn": "机械师 大量经验值"
+    },
+    {
+      "desc": "Lots of Experience Points (Soldier)",
+      "code": "7E8214FF+7E821501",
+      "descCn": "士兵 大量经验值"
+    }
+  ]
+}

@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>幽游白书Final 魔界最强列传 - 本地模拟器播放器</title>
+    <link rel="icon" href="data:,">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: #06080e;
+            color: #e8e8e8;
+            font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        }
+        main#game { display: block; width: 100%; height: 100%; overflow: hidden; }
+        .player-status {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            text-align: center;
+            padding: 24px;
+            font-size: 13px;
+            letter-spacing: 0.18em;
+            color: #9fb0c9;
+            background: radial-gradient(800px 420px at 50% 30%, rgba(91, 140, 255, 0.12), transparent 65%), #06080e;
+        }
+        .player-status::before {
+            content: "";
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.12);
+            border-top-color: #5b8cff;
+            animation: ejs-spin 0.9s linear infinite;
+        }
+        @keyframes ejs-spin { to { transform: rotate(360deg); } }
+        .player-status.is-hidden { display: none; }
+        .player-status.is-error {
+            color: #ff9d9d;
+            white-space: pre-wrap;
+            letter-spacing: 0;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .player-status.is-error::before { display: none; }
+
+        /* ===== 控制设置界面优化 ===== */
+        html, body { overflow: hidden; }
+
+        /* ===== 手机端 ===== */
+        html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+        .ejs_canvas_parent canvas,
+        .ejs_virtualGamepad_parent { touch-action: none; }
+        /* 画质：默认锐利（像素放大）；平滑 / CRT 交给着色器，画布改用浏览器默认插值 */
+        #game canvas.ejs_canvas {
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+        }
+        body.quality-smooth #game canvas.ejs_canvas,
+        body.quality-crt #game canvas.ejs_canvas {
+            image-rendering: auto;
+        }
+        @media (max-width: 900px) {
+            #game .ejs_virtualGamepad_parent {
+                bottom: calc(50px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+        }
+
+        /* 底部工具栏：外观与首页顶部工具栏完全一致（胶囊按钮 + 图标文字） */
+        .ejs_menu_bar .ejs_menu_button {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            margin: 0 2px !important;
+            padding: 0 10px !important;
+            border: 1px solid rgba(126, 155, 201, 0.28) !important;
+            border-radius: 10px !important;
+            background: rgba(255, 255, 255, 0.045) !important;
+            color: #dbe4f3 !important;
+            font-size: 12px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        .ejs_menu_bar .ejs_menu_button:hover {
+            background: rgba(91, 140, 255, 0.2) !important;
+            border-color: rgba(126, 155, 201, 0.55) !important;
+            color: #ffffff !important;
+            box-shadow: none !important;
+        }
+        .ejs_menu_bar .ejs_menu_button svg {
+            width: 16px !important;
+            height: 16px !important;
+            fill: currentColor;
+        }
+        .ejs_menu_bar .arcade-cheat-btn svg,
+        .ejs_menu_bar .arcade-shot-btn svg { fill: none; }
+        .ejs_big_screen .ejs_menu_bar .ejs_menu_text,
+        .ejs_small_screen .ejs_menu_bar .ejs_menu_text {
+            position: static !important;
+            display: inline-block !important;
+            opacity: 1 !important;
+            transform: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            color: inherit !important;
+            font-size: 12px !important;
+            font-weight: 500;
+            pointer-events: none;
+        }
+        .ejs_menu_bar .ejs_menu_text::before { display: none !important; }
+        .ejs_big_screen .ejs_menu_bar {
+            justify-content: center !important;
+            gap: 4px;
+            padding: 12px 10px 10px !important;
+            background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.78)) !important;
+        }
+        .ejs_small_screen .ejs_menu_bar {
+            width: auto !important;
+            max-width: calc(100% - 16px);
+            justify-content: center !important;
+            gap: 4px;
+            padding: 8px 10px !important;
+            border-radius: 12px;
+        }
+        .ejs_small_screen .ejs_menu_bar .ejs_menu_button { width: auto !important; }
+
+        .ejs_popup_container {
+            background: radial-gradient(1200px 520px at 50% 0%, #1c2536 0%, #0d1119 52%, #05070b 100%) !important;
+        }
+
+        /* 底部「重置/清除/关闭」按钮与视口留出安全间距，避免贴边被裁切 */
+        .ejs_control_body {
+            padding-bottom: 16px !important;
+            scroll-padding-bottom: 16px;
+        }
+
+        .ejs_popup_container h4 {
+            font-size: 26px !important;
+            font-weight: 700 !important;
+            letter-spacing: 2px;
+            color: #eef3fb !important;
+            padding: 18px 0 14px !important;
+            margin-bottom: 8px !important;
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        /* 玩家切换：胶囊标签 */
+        .ejs_control_body .ejs_control_player_bar ul {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 8px 0 16px !important;
+        }
+        .ejs_control_body .ejs_control_player_bar li {
+            float: none !important;
+            border-radius: 999px;
+            background: #1a2130;
+            border: 1px solid #2a3446;
+            transition: background .15s, border-color .15s;
+            overflow: hidden;
+        }
+        .ejs_control_body .ejs_control_player_bar li a {
+            display: block;
+            padding: 6px 18px;
+            font-size: 13px !important;
+            color: #9fb0c9 !important;
+        }
+        .ejs_control_body .ejs_control_player_bar li:hover:not(.ejs_control_selected) {
+            background: #232c3e;
+        }
+        .ejs_control_body .ejs_control_player_bar li.ejs_control_selected {
+            background: #2563eb;
+            border-color: #60a5fa;
+        }
+        .ejs_control_body .ejs_control_player_bar li.ejs_control_selected a {
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+
+        /* 手柄连接选择 */
+        .ejs_control_body select {
+            height: 30px !important;
+            font-size: 13px !important;
+            color: #e6ebf5 !important;
+            background: #141a26 !important;
+            border: 1px solid #2a3446 !important;
+            border-radius: 7px;
+            padding: 0 8px;
+        }
+
+        /* 每一行键位 */
+        .ejs_control_body .ejs_control_bar {
+            margin-bottom: 6px !important;
+            padding: 3px 10px;
+            border-radius: 8px;
+            transition: background .12s;
+        }
+        .ejs_control_body .ejs_control_bar:hover {
+            background: rgba(59, 130, 246, .12) !important;
+        }
+        .ejs_control_body .ejs_control_bar > div:first-child {
+            text-align: right;
+            padding-right: 12px;
+        }
+        .ejs_control_body .ejs_control_bar > div > label {
+            font-size: 13px !important;
+            line-height: 30px;
+            color: #c9d3e4 !important;
+        }
+
+        /* 键位列头由脚本补上 */
+        .ejs_control_body .ejs_col_head {
+            font-size: 12px !important;
+            line-height: 24px;
+            color: #7f8ea6 !important;
+            letter-spacing: 1px;
+        }
+
+        /* 键位输入框：浅底深字，保证可读性 */
+        .ejs_control_body .ejs_control_bar input[type="text"] {
+            height: 30px !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            color: #0d1320 !important;
+            background: #e9eef7 !important;
+            border: 1px solid #3a465c !important;
+            border-radius: 7px !important;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, .22);
+        }
+        .ejs_control_body .ejs_control_bar input[type="text"]::placeholder {
+            color: #8d97a8 !important;
+            font-weight: 500;
+        }
+        .ejs_control_body .ejs_control_bar input[type="text"]:focus {
+            outline: none !important;
+            border-color: #60a5fa !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .35) !important;
+        }
+
+        .ejs_control_body .ejs_control_bar input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+
+        .ejs_control_set_button {
+            background: #2563eb !important;
+            border-radius: 999px !important;
+            padding: .3rem 1rem !important;
+            font-size: 13px !important;
+            transition: background .15s;
+        }
+        .ejs_control_set_button:hover {
+            background: #3b82f6 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- EmulatorJS 会把画布、工具栏和虚拟手柄挂载到此容器 -->
+    <main id="game" aria-label="游戏运行区域"></main>
+
+        <div id="player-status" class="player-status" role="status" aria-live="polite">
+            正在载入模拟器…
+        </div>
+
+    <script src="games.js"></script>
+    <script>
+    (function initializeLocalPlayer() {
+        'use strict';
+
+        const statusElement = document.getElementById('player-status');
+
+        // 从 games.js 读取游戏目录，按 URL 参数 game=<id> 选择要运行的游戏。
+        const DEFAULT_GAME = {
+            id: 'yyhfinal',
+            name: '幽游白书Final 魔界最强列传',
+            core: 'snes',
+            rom: './roms/yyhfinal.zip'
+        };
+        const catalog = (window.ARCADE_DATA && window.ARCADE_DATA.games) || [];
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedId = urlParams.get('game');
+        const currentGame = catalog.find(function (item) { return item.id === requestedId; }) || catalog[0] || DEFAULT_GAME;
+
+        const ROM_PATH = currentGame.rom;
+        const CORE = currentGame.core || 'snes';
+        const ROM_FILE = ROM_PATH.split('/').pop();
+        document.title = currentGame.name + ' - 阿道游戏厅';
+
+        // 手机/平板触屏设备：显示 EmulatorJS 虚拟手柄（?touch=1 可手动模拟手机端）
+        const IS_TOUCH_DEVICE = urlParams.get('touch') === '1' ||
+            (navigator.maxTouchPoints > 0) ||
+            ('ontouchstart' in window) ||
+            (window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches);
+
+        // ===== 存档写入本地文件夹（由 server.py 提供接口） =====
+        const SAVE_API = './api/save/' + encodeURIComponent(currentGame.id);
+        const STATE_API = './api/state/' + encodeURIComponent(currentGame.id);
+        let lastSaveHash = null;
+        // 导入存档后禁止再把旧内存存档写回，直到重新载入游戏
+        let suppressSaveFlush = false;
+
+        // 安装到手机主屏幕独立运行时没有服务端，存档全部留在浏览器，
+        // 避免下次打开时被电脑上的旧存档覆盖。
+        const STANDALONE =
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            navigator.standalone === true;
+
+        function getGameManager() {
+            return window.EJS_emulator && window.EJS_emulator.gameManager;
+        }
+
+        // ===== 金手指：由首页弹层发送勾选结果，这里直接调用内核接口 =====
+        let virtualGamepadOn = false;
+
+        function applyCheatCode(index, enabled, code) {
+            const manager = getGameManager();
+            if (!manager || typeof manager.setCheat !== 'function') return;
+            try {
+                manager.setCheat(index, enabled ? 1 : 0, code);
+            } catch (error) {
+                // 个别核心不支持该码时忽略，不影响游戏
+            }
+        }
+
+        function showPlayerMessage(text) {
+            const emulator = window.EJS_emulator;
+            if (emulator && typeof emulator.displayMessage === 'function') emulator.displayMessage(text);
+        }
+
+        // ===== 导入/导出存档文件（电池存档 .srm，无电池存档时导出即时存档 .state） =====
+        function downloadFile(data, name) {
+            const blob = new Blob([data]);
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        }
+
+        // 判断电池存档是否为空：只有初始化签名或全 0/FF 时视为空档
+        function isBlankSave(bytes) {
+            let meaningful = 0;
+            for (let i = 0; i < bytes.length; i++) {
+                const value = bytes[i];
+                if (value !== 0x00 && value !== 0xFF) {
+                    meaningful += 1;
+                    if (meaningful >= 32) return false;
+                }
+            }
+            return true;
+        }
+
+        async function exportSaveFile() {
+            const manager = getGameManager();
+            if (!manager) return;
+            try {
+                // 先把内核内存里的电池存档刷到文件，避免导出到启动时的空档
+                if (typeof manager.saveSaveFiles === 'function') {
+                    try { manager.saveSaveFiles(); } catch (error) { }
+                }
+                let data = null;
+                if (typeof manager.getSaveFile === 'function') data = await manager.getSaveFile(true);
+                if (data && data.byteLength && !isBlankSave(new Uint8Array(data))) {
+                    let name = '';
+                    try { name = manager.getSaveFilePath().split('/').pop(); } catch (error) { }
+                    if (!name) name = currentGame.id + '.srm';
+                    downloadFile(data, name);
+                    showPlayerMessage('存档文件已导出');
+                    return;
+                }
+                // 忍者龟等没有电池存档的游戏：改为导出当前即时存档
+                if (typeof manager.getState === 'function') {
+                    const state = manager.getState();
+                    if (state && state.byteLength) {
+                        downloadFile(state, currentGame.id + '-' + Date.now() + '.state');
+                        showPlayerMessage('游戏内还没有存档，已改为导出即时存档');
+                        return;
+                    }
+                }
+                showPlayerMessage('暂无可导出的存档');
+            } catch (error) {
+                showPlayerMessage('导出存档失败');
+            }
+        }
+
+        // ===== 即时存档：写入浏览器存储，同时由 hookStateStorage 同步到 save-states 文件夹 =====
+        function getStateStorage() {
+            const emulator = window.EJS_emulator;
+            return emulator && emulator.storage && emulator.storage.states ? emulator.storage.states : null;
+        }
+
+        async function saveStateNow() {
+            const emulator = window.EJS_emulator;
+            const manager = getGameManager();
+            const states = getStateStorage();
+            if (!emulator || !manager || !states) {
+                showPlayerMessage('当前环境不支持即时存档');
+                return;
+            }
+            try {
+                const state = manager.getState();
+                if (!state || !state.byteLength) throw new Error('empty');
+                await states.put(emulator.getBaseFileName() + '.state', state);
+                showPlayerMessage('已保存即时存档');
+            } catch (error) {
+                showPlayerMessage('即时存档保存失败');
+            }
+        }
+
+        async function loadStateNow() {
+            const emulator = window.EJS_emulator;
+            const manager = getGameManager();
+            const states = getStateStorage();
+            if (!emulator || !manager || !states) {
+                showPlayerMessage('当前环境不支持即时存档');
+                return;
+            }
+            try {
+                const state = await states.get(emulator.getBaseFileName() + '.state');
+                if (!state || !state.byteLength) {
+                    showPlayerMessage('没有可读取的即时存档');
+                    return;
+                }
+                manager.loadState(new Uint8Array(state));
+                showPlayerMessage('已读取即时存档');
+            } catch (error) {
+                showPlayerMessage('即时存档读取失败');
+            }
+        }
+
+        async function importSaveFile(buffer, fileName) {
+            const manager = getGameManager();
+            if (!manager || !manager.FS) return;
+            // 即时存档文件：直接载入，不需要重启
+            if (/\.state$/i.test(fileName || '') && typeof manager.loadState === 'function') {
+                try {
+                    manager.loadState(new Uint8Array(buffer));
+                    showPlayerMessage('即时存档已导入');
+                } catch (error) {
+                    showPlayerMessage('即时存档导入失败');
+                }
+                return;
+            }
+            suppressSaveFlush = true;
+            try {
+                const path = manager.getSaveFilePath();
+                const parts = path.split('/');
+                let dir = '';
+                for (let i = 0; i < parts.length - 1; i++) {
+                    if (parts[i] === '') continue;
+                    dir += '/' + parts[i];
+                    if (!manager.FS.analyzePath(dir).exists) manager.FS.mkdir(dir);
+                }
+                if (manager.FS.analyzePath(path).exists) manager.FS.unlink(path);
+                const bytes = new Uint8Array(buffer);
+                // 空存档文件（只有签名或全 0/FF）导入后游戏里仍然没有记录，直接拦下
+                if (isBlankSave(bytes)) {
+                    suppressSaveFlush = false;
+                    showPlayerMessage('这个存档文件里没有存档数据，已取消导入');
+                    return;
+                }
+                manager.FS.writeFile(path, bytes);
+                if (typeof manager.loadSaveFiles === 'function') manager.loadSaveFiles();
+                // 立即同步到浏览器 IndexedDB，保证重新载入游戏时能读到
+                if (typeof manager.FS.syncfs === 'function') {
+                    await new Promise(function (resolve) {
+                        try {
+                            manager.FS.syncfs(false, function () { resolve(); });
+                        } catch (error) {
+                            resolve();
+                        }
+                    });
+                }
+                const uploaded = STANDALONE ? false : await uploadSave(SAVE_API, bytes);
+                // 服务器写入成功就以服务器为准；失败时让重启后保留浏览器存储里的新存档
+                if (!uploaded) {
+                    try { sessionStorage.setItem('arcade.imported.' + currentGame.id, '1'); } catch (error) { }
+                }
+                if (!STANDALONE && window.parent !== window) {
+                    showPlayerMessage('存档已导入，正在重启游戏…');
+                    // 重新载入游戏，确保内核从新存档启动
+                    setTimeout(function () {
+                        window.parent.postMessage({ type: 'arcade:saveImported' }, window.location.origin);
+                    }, 900);
+                } else {
+                    showPlayerMessage('存档已导入，若未生效请重启游戏');
+                }
+            } catch (error) {
+                suppressSaveFlush = false;
+                showPlayerMessage('存档文件不匹配，导入失败');
+            }
+        }
+
+        function captureScreenshot() {
+            const emulator = window.EJS_emulator;
+            if (!emulator || typeof emulator.screenshot !== 'function') return;
+            emulator.screenshot(function (data, format) {
+                try {
+                    const blob = data instanceof Blob ? data : new Blob([data], { type: 'image/png' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = (currentGame.name || 'screenshot') + '-' + Date.now() + '.' + (format || 'png');
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+                } catch (error) { }
+            });
+        }
+
+        // ===== 画质切换：锐利（像素放大）/ 平滑（bicubic 着色器）/ CRT（crt-easymode 着色器） =====
+        const QUALITY_ORDER = ['sharp', 'smooth', 'crt'];
+        const QUALITY_LABEL = { sharp: '锐利', smooth: '平滑', crt: 'CRT' };
+        const QUALITY_SHADER = { sharp: 'disabled', smooth: 'bicubic', crt: 'crt-easymode.glslp' };
+        const QUALITY_KEY = 'arcade.videoQuality';
+        let videoQuality = 'sharp';
+
+        function setVideoQuality(mode) {
+            if (!QUALITY_LABEL[mode]) mode = 'sharp';
+            videoQuality = mode;
+            document.body.classList.remove('quality-sharp', 'quality-smooth', 'quality-crt');
+            document.body.classList.add('quality-' + mode);
+            // 着色器由模拟器内核执行；内核未就绪时仅切换画布插值方式，启动后会再应用
+            const emulator = window.EJS_emulator;
+            if (emulator && typeof emulator.enableShader === 'function' && emulator.gameManager) {
+                try { emulator.enableShader(QUALITY_SHADER[mode]); } catch (error) { }
+            }
+            try { localStorage.setItem(QUALITY_KEY, mode); } catch (error) { }
+            const bottomText = document.querySelector('.arcade-quality-btn .ejs_menu_text');
+            if (bottomText) bottomText.textContent = '画质·' + QUALITY_LABEL[mode];
+            if (window.parent !== window) {
+                try { window.parent.postMessage({ type: 'arcade:qualityState', mode: mode }, window.location.origin); } catch (error) { }
+            }
+        }
+
+        function toggleVideoQuality() {
+            const next = QUALITY_ORDER[(QUALITY_ORDER.indexOf(videoQuality) + 1) % QUALITY_ORDER.length];
+            setVideoQuality(next);
+            showPlayerMessage('画质已切换：' + QUALITY_LABEL[next]);
+        }
+
+        // 底部工具栏：完全按首页顶部工具栏的按钮与顺序重建
+        function setupBottomBar() {
+            const emulator = window.EJS_emulator;
+            const menu = emulator && emulator.elements && emulator.elements.menu;
+            if (!menu || menu.dataset.arcadeBuilt === '1') return;
+            menu.dataset.arcadeBuilt = '1';
+            // 清空 EmulatorJS 自带按钮（含音量条），只保留与顶部一致的入口
+            menu.innerHTML = '';
+
+            const icons = {
+                restart: '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M496 48V192c0 17.69-14.31 32-32 32H320c-17.69 0-32-14.31-32-32s14.31-32 32-32h63.39c-29.97-39.7-77.25-63.78-127.6-63.78C167.7 96.22 96 167.9 96 256s71.69 159.8 159.8 159.8c34.88 0 68.03-11.03 95.88-31.94c14.22-10.53 34.22-7.75 44.81 6.375c10.59 14.16 7.75 34.22-6.375 44.81c-39.03 29.28-85.36 44.86-134.2 44.86C132.5 479.9 32 379.4 32 256s100.5-223.9 223.9-223.9c69.15 0 134 32.47 176.1 86.12V48c0-17.69 14.31-32 32-32S496 30.31 496 48z"></path></svg>',
+                pause: '<svg viewBox="0 0 320 512" aria-hidden="true"><path fill="currentColor" d="M272 63.1l-32 0c-26.51 0-48 21.49-48 47.1v288c0 26.51 21.49 48 48 48L272 448c26.51 0 48-21.49 48-48v-288C320 85.49 298.5 63.1 272 63.1zM80 63.1l-32 0c-26.51 0-48 21.49-48 48v288C0 426.5 21.49 448 48 448l32 0c26.51 0 48-21.49 48-48v-288C128 85.49 106.5 63.1 80 63.1z"></path></svg>',
+                save: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"></path><path d="M8 3v6h8V3"></path><path d="M8 14h8v7H8z"></path></svg>',
+                load: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"></path><path d="M3 11h18"></path></svg>',
+                importSave: '<svg viewBox="0 0 23 23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5V5a2 2 0 0 1 2-2h11.17a2 2 0 0 1 1.42.59l2.82 2.82A2 2 0 0 1 21 7.83V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5"></path><path d="M1 12h11"></path><path d="M9 9l3 3-3 3"></path></svg>',
+                exportSave: '<svg viewBox="0 0 23 23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5V5a2 2 0 0 1 2-2h11.17a2 2 0 0 1 1.42.59l2.82 2.82A2 2 0 0 1 21 7.83V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5"></path><path d="M8 3h8v5.4a.6.6 0 0 1-.6.6H8.6a.6.6 0 0 1-.6-.6V3z"></path><path d="M12 12H1"></path><path d="M4 9l-3 3 3 3"></path></svg>',
+                gamepad: '<svg viewBox="0 0 640 512" aria-hidden="true"><path fill="currentColor" d="M480 96H160C71.6 96 0 167.6 0 256s71.6 160 160 160c44.8 0 85.2-18.4 114.2-48h91.5c29 29.6 69.5 48 114.2 48 88.4 0 160-71.6 160-160S568.4 96 480 96zM256 276c0 6.6-5.4 12-12 12h-52v52c0 6.6-5.4 12-12 12h-40c-6.6 0-12-5.4-12-12v-52H76c-6.6 0-12-5.4-12-12v-40c0-6.6 5.4-12 12-12h52v-52c0-6.6 5.4-12 12-12h40c6.6 0 12 5.4 12 12v52h52c6.6 0 12 5.4 12 12v40zm184 68c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm80-80c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48z"></path></svg>',
+                cheat: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="16" r="4"></circle><path d="M11 13 21 3"></path><path d="M17 7l3 3"></path></svg>',
+                screenshot: '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M149.1 64.8 138.7 96H64C28.7 96 0 124.7 0 160V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V160c0-35.3-28.7-64-64-64H373.3L362.9 64.8C356.4 45.2 338.1 32 317.4 32H194.6c-20.7 0-39 13.2-45.5 32.8zM256 384c-70.7 0-128-57.3-128-128s57.3-128 128-128 128 57.3 128 128-57.3 128-128 128z"></path></svg>',
+                quality: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg>',
+                fullscreen: '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M208 281.4c-12.5-12.5-32.76-12.5-45.26-.002l-78.06 78.07l-30.06-30.06c-6.125-6.125-14.31-9.367-22.63-9.367c-4.125 0-8.279 .7891-12.25 2.43c-11.97 4.953-19.75 16.62-19.75 29.56v135.1C.0013 501.3 10.75 512 24 512h136c12.94 0 24.63-7.797 29.56-19.75c4.969-11.97 2.219-25.72-6.938-34.87l-30.06-30.06l78.06-78.07c12.5-12.49 12.5-32.75 .002-45.25L208 281.4zM487.1 0h-136c-12.94 0-24.63 7.797-29.56 19.75c-4.969 11.97-2.219 25.72 6.938 34.87l30.06 30.06l-78.06 78.07c-12.5 12.5-12.5 32.76 0 45.26l22.62 22.62c12.5 12.5 32.76 12.5 45.26 0l78.06-78.07l30.06 30.06c9.156 9.141 22.87 11.84 34.87 6.937C504.2 184.6 512 172.9 512 159.1V23.1C512 10.74 501.3 0 487.1 0z"></path></svg>',
+                exit: '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288l370.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 105.4-105.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"></path></svg>'
+            };
+
+            const items = [
+                { label: '重启', icon: icons.restart, run: function () { runPlayerAction('restart'); } },
+                { label: '暂停', icon: icons.pause, run: function () { runPlayerAction('pause'); } },
+                { label: '保存存档', icon: icons.save, run: function () { runPlayerAction('saveState'); } },
+                { label: '读取存档', icon: icons.load, run: function () { runPlayerAction('loadState'); } },
+                { label: '导入存档文件', icon: icons.importSave, run: function () { notifyParent('arcade:importRequest'); } },
+                { label: '导出存档文件', icon: icons.exportSave, run: function () { runPlayerAction('exportSave'); } },
+                { label: '控制器', icon: icons.gamepad, run: function () { runPlayerAction('gamepad'); } },
+                { label: '金手指', icon: icons.cheat, run: function () { notifyParent('arcade:openCheat'); } },
+                { label: '截图', icon: icons.screenshot, run: function () { runPlayerAction('screenshot'); } },
+                { label: '画质·锐利', className: 'arcade-quality-btn', icon: icons.quality, run: function () { toggleVideoQuality(); } },
+                { label: '全屏', icon: icons.fullscreen, run: function () { notifyParent('arcade:fullscreen'); } },
+                { label: '返回首页', icon: icons.exit, run: function () { notifyParent('arcade:exitPlayer'); } }
+            ];
+
+            items.forEach(function (item) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'ejs_menu_button' + (item.className ? ' ' + item.className : '');
+                button.innerHTML = item.icon + '<span class="ejs_menu_text">' + item.label + '</span>';
+                button.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                    item.run();
+                });
+                menu.appendChild(button);
+            });
+        }
+
+        function notifyParent(type) {
+            if (window.parent === window) return;
+            try { window.parent.postMessage({ type: type }, window.location.origin); } catch (error) { }
+        }
+
+        // ===== 工具栏动作：由首页弹层按钮触发 =====
+        function runPlayerAction(action) {
+            const emulator = window.EJS_emulator;
+            if (!emulator) return;
+            const manager = getGameManager();
+            switch (action) {
+                case 'restart':
+                    if (manager && typeof manager.restart === 'function') manager.restart();
+                    break;
+                case 'pause':
+                    if (emulator.paused) emulator.play(true);
+                    else emulator.pause(true);
+                    break;
+                case 'exportSave':
+                    exportSaveFile();
+                    break;
+                case 'saveState':
+                    saveStateNow();
+                    break;
+                case 'loadState':
+                    loadStateNow();
+                    break;
+                case 'gamepad':
+                    if (typeof emulator.toggleVirtualGamepad === 'function') {
+                        virtualGamepadOn = !virtualGamepadOn;
+                        emulator.toggleVirtualGamepad(virtualGamepadOn);
+                    }
+                    break;
+                case 'screenshot':
+                    captureScreenshot();
+                    break;
+                case 'quality':
+                    toggleVideoQuality();
+                    break;
+            }
+        }
+
+        window.addEventListener('message', function (event) {
+            if (event.origin !== window.location.origin) return;
+            const data = event.data || {};
+            if (data.type === 'arcade:cheat') {
+                applyCheatCode(data.index, !!data.enabled, data.code);
+            } else if (data.type === 'arcade:action') {
+                runPlayerAction(data.action);
+            } else if (data.type === 'arcade:importSave' && data.data) {
+                importSaveFile(data.data, data.fileName);
+            }
+        });
+
+        function notifyCheatReady() {
+            if (window.parent === window) return;
+            try {
+                window.parent.postMessage(
+                    { type: 'arcade:cheatReady', gameId: currentGame.id },
+                    window.location.origin
+                );
+            } catch (error) { }
+        }
+
+        function uploadSave(url, data, beacon) {
+            if (!data || !data.byteLength) return Promise.resolve(false);
+            try {
+                const blob = new Blob([data]);
+                if (beacon && navigator.sendBeacon) {
+                    return Promise.resolve(navigator.sendBeacon(url, blob));
+                }
+                return fetch(url, { method: 'POST', body: blob })
+                    .then(function (response) { return response.ok; })
+                    .catch(function () { return false; });
+            } catch (error) {
+                // 本地服务不可用时不影响游戏本身
+                return Promise.resolve(false);
+            }
+        }
+
+        // 游戏内电池存档变化时，写入 saves/<游戏id>.srm
+        window.EJS_onSaveUpdate = function (detail) {
+            if (STANDALONE || suppressSaveFlush) return;
+            if (!detail || !detail.save) return;
+            if (detail.hash && detail.hash === lastSaveHash) return;
+            lastSaveHash = detail.hash || null;
+            uploadSave(SAVE_API, detail.save, false);
+        };
+
+        // 关闭或切走页面前，把内核最新存档立刻写回本地文件夹
+        function flushSaveFile() {
+            if (STANDALONE || suppressSaveFlush) return;
+            try {
+                const manager = getGameManager();
+                if (!manager) return;
+                uploadSave(SAVE_API, manager.getSaveFile(), true);
+            } catch (error) { }
+        }
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') flushSaveFile();
+        });
+        window.addEventListener('pagehide', flushSaveFile);
+
+        // 启动时若本地文件夹已有存档，写回虚拟文件系统并让内核重新载入
+        async function restoreSaveFile() {
+            if (STANDALONE) return;
+            try {
+                // 刚导入过存档：保留 IndexedDB 中的新存档，跳过服务器旧存档
+                const importFlag = 'arcade.imported.' + currentGame.id;
+                if (sessionStorage.getItem(importFlag)) {
+                    sessionStorage.removeItem(importFlag);
+                    return;
+                }
+            } catch (error) { }
+            try {
+                const response = await fetch(SAVE_API, { cache: 'no-store' });
+                if (!response.ok) return;
+                const bytes = new Uint8Array(await response.arrayBuffer());
+                const manager = getGameManager();
+                if (!bytes.length || !manager) return;
+                const path = manager.getSaveFilePath();
+                const dirs = path.split('/');
+                dirs.pop();
+                let dir = '';
+                dirs.forEach(function (name) {
+                    if (!name) return;
+                    dir += '/' + name;
+                    if (!manager.FS.analyzePath(dir).exists) manager.FS.mkdir(dir);
+                });
+                if (manager.FS.analyzePath(path).exists) manager.FS.unlink(path);
+                manager.FS.writeFile(path, bytes);
+                manager.loadSaveFiles();
+            } catch (error) { }
+        }
+
+        // 即时存档：把 EmulatorJS 的浏览器存储接到本地文件夹
+        function hookStateStorage() {
+            if (STANDALONE) return;
+            const emulator = window.EJS_emulator;
+            if (!emulator || !emulator.storage || !emulator.storage.states) return;
+            const states = emulator.storage.states;
+            if (states.localFolderHooked) return;
+            const originalPut = states.put.bind(states);
+            const originalGet = states.get.bind(states);
+            states.put = function (key, value) {
+                const result = originalPut(key, value);
+                if (key !== '?EJS_KEYS!' && value && value.byteLength) {
+                    uploadSave(STATE_API, value, false);
+                }
+                return result;
+            };
+            states.get = function (key) {
+                return Promise.resolve(originalGet(key)).then(function (value) {
+                    if (value || key === '?EJS_KEYS!') return value;
+                    return fetch(STATE_API, { cache: 'no-store' }).then(function (response) {
+                        if (!response.ok) return null;
+                        return response.arrayBuffer().then(function (buffer) {
+                            return new Uint8Array(buffer);
+                        });
+                    });
+                });
+            };
+            states.localFolderHooked = true;
+        }
+
+        // 键位存档维护：
+        // 1. 误点「清除」会把键位存成空表，玩家1 键位不足 8 个时丢弃存档，回落到默认键位。
+        // 2. 所有游戏的 START（开始/暂停）统一改成空格。
+        function repairEmptyControls() {
+            try {
+                const suffix = '-settings';
+                Object.keys(localStorage).forEach(function (key) {
+                    if (key.indexOf('ejs-') !== 0) return;
+                    if (key.indexOf(currentGame.id) === -1) return;
+                    if (key.slice(-suffix.length) !== suffix) return;
+                    const data = JSON.parse(localStorage.getItem(key) || '{}');
+                    const controlSettings = data && data.controlSettings;
+                    const player0 = controlSettings && controlSettings[0];
+                    if (!player0) return;
+                    const valid = Object.keys(player0).filter(function (id) {
+                        const item = player0[id];
+                        return item && item.value !== undefined && item.value !== null && item.value !== 0 && item.value !== '';
+                    });
+                    if (valid.length < 8) {
+                        delete data.controlSettings;
+                        localStorage.setItem(key, JSON.stringify(data));
+                        return;
+                    }
+                    let changed = false;
+                    [0, 1, 2, 3].forEach(function (id) {
+                        const player = controlSettings[id];
+                        if (!player) return;
+                        const start = player[3] || {};
+                        if (start.value === 'space') return;
+                        player[3] = Object.assign({}, start, { value: 'space' });
+                        changed = true;
+                    });
+                    if (changed) localStorage.setItem(key, JSON.stringify(data));
+                });
+            } catch (error) {
+                // 本地存储异常时交给 EmulatorJS 自己处理
+            }
+        }
+        repairEmptyControls();
+
+        function showError(message) {
+            statusElement.textContent = message;
+            statusElement.classList.add('is-error');
+            statusElement.classList.remove('is-hidden');
+        }
+
+        // 启动前先确认本地 ROM 是否就位；缺失时给出明确提示，避免模拟器笼统报错。
+        fetch(ROM_PATH, { method: 'HEAD' }).then(function (res) {
+            if (!res.ok) {
+                showError(
+                    '未找到游戏 ROM：' + ROM_PATH + '\n\n' +
+                    '请将《' + currentGame.name + '》ROM 命名为 ' + ROM_FILE + '，\n' +
+                    '放入本目录下的 roms/ 文件夹后再刷新页面。'
+                );
+                return;
+            }
+            bootEmulator();
+        }).catch(function () {
+            // 本地静态服务下 HEAD 一般可用；若被拒绝则继续交由模拟器读取。
+            bootEmulator();
+        });
+
+        function bootEmulator() {
+            // ===== EmulatorJS 公开配置项 =====
+            window.EJS_player = '#game';
+            // 触屏设备让 EmulatorJS 按手机模式运行（默认开启虚拟手柄）
+            if (IS_TOUCH_DEVICE) {
+                window.EJS_browserMode = 1;
+            }
+            window.EJS_core = CORE;                // 按游戏配置解析（snes / arcade 等）
+            window.EJS_gameUrl = ROM_PATH;
+            window.EJS_gameName = currentGame.name;
+            window.EJS_gameID = String(currentGame.id);
+            if (currentGame.bios) {
+                window.EJS_biosUrl = currentGame.bios;
+            }
+            window.EJS_pathtodata = './data/';
+            window.EJS_language = 'zh';
+            window.EJS_startOnLoaded = !IS_TOUCH_DEVICE;
+
+            // 存档：即时存档保存在浏览器；电池存档（.srm）每 60 秒写入浏览器 IndexedDB
+            window.EJS_defaultOptions = {
+                'save-state-location': 'browser',
+                'save-save-interval': 60
+            };
+
+            // 键位：方向 WASD；功能键 J/U/K/I/L/O；START 统一为空格，SELECT 街机用 Shift、家用机用 5
+            const selectKey = CORE === 'arcade' ? 'shift' : '5';
+            const startKey = 'space';
+            window.EJS_defaultControls = {
+                0: {
+                    2:  { value: selectKey }, // SELECT
+                    3:  { value: startKey },  // START
+                    4:  { value: 'w' },
+                    5:  { value: 's' },
+                    6:  { value: 'a' },
+                    7:  { value: 'd' },
+                    0:  { value: 'j' },       // B
+                    1:  { value: 'u' },       // Y
+                    8:  { value: 'k' },       // A
+                    9:  { value: 'i' },       // X
+                    10: { value: 'l' },       // L
+                    11: { value: 'o' }        // R
+                }
+            };
+
+            // 精简工具栏：金手指由首页弹层的专用面板控制，这里不再显示内置入口
+            window.EJS_Buttons = {
+                cheat: false,
+                cacheManager: false,
+                contextMenu: false,
+                rightClick: false,
+                settings: false,
+                exitEmulation: false
+            };
+
+            // 禁止画布呼出浏览器右键菜单
+            document.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }, true);
+
+            // 物理手柄（PC 插入的 USB/蓝牙手柄）：接入后自动改用手柄操作，并同步首页按钮状态
+            function watchPhysicalGamepad() {
+                function notify(connected) {
+                    try {
+                        window.parent.postMessage({ type: 'arcade:gamepadState', connected: connected }, window.location.origin);
+                    } catch (error) { }
+                }
+                window.addEventListener('gamepadconnected', function () {
+                    const emulator = window.EJS_emulator;
+                    // 已有实体手柄时收起屏幕虚拟手柄，避免遮挡画面
+                    if (virtualGamepadOn && emulator && typeof emulator.toggleVirtualGamepad === 'function') {
+                        virtualGamepadOn = false;
+                        emulator.toggleVirtualGamepad(false);
+                    }
+                    notify(true);
+                });
+                window.addEventListener('gamepaddisconnected', function () {
+                    notify(false);
+                });
+                // Chrome 需要手柄按过键才暴露设备，定时同步一次状态兜底
+                const sync = function () {
+                    let connected = false;
+                    try {
+                        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+                        for (let i = 0; i < pads.length; i++) {
+                            if (pads[i]) { connected = true; break; }
+                        }
+                    } catch (error) { }
+                    notify(connected);
+                };
+                sync();
+                setInterval(sync, 2000);
+            }
+            watchPhysicalGamepad();
+
+            window.EJS_ready = function () {
+                statusElement.classList.add('is-hidden');
+                hookStateStorage();
+            };
+
+            window.EJS_onGameStart = function () {
+                statusElement.classList.add('is-hidden');
+                hookStateStorage();
+                // 通知首页弹层：内核已就绪，可以应用已勾选的金手指
+                notifyCheatReady();
+                setTimeout(notifyCheatReady, 800);
+                // 底部工具栏按首页顺序排列，并补上金手指入口
+                setupBottomBar();
+                setTimeout(setupBottomBar, 800);
+                // 应用上次选择的画质（锐利 / 平滑 / CRT）
+                let savedQuality = 'sharp';
+                try { savedQuality = localStorage.getItem(QUALITY_KEY) || 'sharp'; } catch (error) { }
+                setVideoQuality(savedQuality);
+                // 触屏设备强制显示虚拟手柄（自动启动时 EmulatorJS 不会自行判定触摸）
+                if (IS_TOUCH_DEVICE && window.EJS_emulator) {
+                    window.EJS_emulator.touch = true;
+                    const showGamepad = function () {
+                        if (typeof window.EJS_emulator.toggleVirtualGamepad === 'function') {
+                            window.EJS_emulator.toggleVirtualGamepad(true);
+                        }
+                    };
+                    showGamepad();
+                    setTimeout(showGamepad, 800);
+                }
+                setTimeout(restoreSaveFile, 500);
+            };
+
+            window.EJS_onExit = function () {
+                showError('游戏加载失败，请确认 ROM 版本与 ' + CORE + ' 核心匹配后重试。');
+            };
+
+            // 本工程完全离线运行，EmulatorJS 对外部 CDN 的版本检查失败不影响游戏，忽略此类网络错误。
+            function isIgnorableError(message) {
+                return /Failed to fetch|NetworkError|cdn\.emulatorjs\.org/i.test(message);
+            }
+
+            window.addEventListener('error', function (event) {
+                const message = event.message || '未知错误';
+                if (isIgnorableError(message)) return;
+                showError('模拟器加载失败：' + message);
+            });
+            window.addEventListener('unhandledrejection', function (event) {
+                const reason = event.reason instanceof Error ? event.reason.message : String(event.reason || '未知错误');
+                if (isIgnorableError(reason)) return;
+                showError('模拟器加载失败：' + reason);
+            });
+
+            // 加载本地官方入口 loader.js
+            const loaderScript = document.createElement('script');
+            loaderScript.src = './data/loader.js';
+            loaderScript.onerror = function () {
+                showError('EmulatorJS loader.js 加载失败，请检查本地 data/ 运行资料是否完整。');
+            };
+            document.body.appendChild(loaderScript);
+        }
+    })();
+
+    // ===== 控制设置界面优化（修正 EmulatorJS 生成内容） =====
+    (function polishControlMenu() {
+        'use strict';
+
+        const EMPTY_TEXT = /^[\s\u00a0]*$/;
+
+        function getControlBody() {
+            const body = document.querySelector('.ejs_control_body');
+            if (!body || !body.parentElement) return null;
+            if (getComputedStyle(body.parentElement).display === 'none') return null;
+            return body;
+        }
+
+        function polish() {
+            const body = getControlBody();
+            if (!body) return;
+
+            // 未绑定的键位会渲染成 undefined，改为空值 + 占位提示
+            body.querySelectorAll('input[type="text"]').forEach(function (input) {
+                if (input.value === 'undefined') input.value = '';
+                if (input.value) {
+                    input.removeAttribute('placeholder');
+                } else {
+                    input.setAttribute('placeholder', '未设置');
+                }
+            });
+
+            // 手柄下拉框里的硬编码英文
+            body.querySelectorAll('option').forEach(function (option) {
+                if (option.textContent === 'Not Connected') option.textContent = '未连接';
+            });
+
+            // 本地化文件被浏览器缓存时的兜底翻译
+            const LABEL_FIX = {
+                'SWAP DISKS:': '换盘:',
+                'EJECT/INSERT DISK:': '弹出/插入光盘:'
+            };
+            body.querySelectorAll('.ejs_control_bar label').forEach(function (label) {
+                const fixed = LABEL_FIX[label.textContent.trim()];
+                if (fixed) label.textContent = fixed;
+            });
+
+            // 补上「操作」「设置」两个列头
+            body.querySelectorAll('div[style*="width: 25%"], div[style*="width: 15%"]').forEach(function (cell) {
+                if (cell.children.length || !EMPTY_TEXT.test(cell.textContent)) return;
+                if (cell.style.width === '25%') cell.textContent = '操作';
+                if (cell.style.width === '15%') cell.textContent = '设置';
+                cell.classList.add('ejs_col_head');
+            });
+        }
+
+        // 面板打开、切换玩家、改键后都需要重新修正
+        setInterval(function () {
+            if (getControlBody()) polish();
+        }, 400);
+
+        // Esc 关闭控制设置
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') return;
+            const body = getControlBody();
+            if (!body) return;
+            body.parentElement.style.display = 'none';
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
+    })();
+    </script>
+</body>
+</html>
